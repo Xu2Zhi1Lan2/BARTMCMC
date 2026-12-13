@@ -31,6 +31,10 @@ The CSV files retain unrounded values and report proportions on the 0 to 1 scale
 
 ## Run the simulations from source
 
+The archived inputs above were generated with the PTD implementation at [commit f47c6a4](https://github.com/Xu2Zhi1Lan2/BARTMCMC/tree/f47c6a40302ecc060c6cdae5706896564fee5bc3). That revision includes its original installer and simulation scripts. Use it in a separate checkout to rerun the archived design with the original sampler.
+
+Fresh fits on the current branch use the [four-move sampler with a corrected change acceptance probability](sampler/modified/src/dbarts/changeRule.cpp). The change proposal selects a variable with probability w and then samples uniformly from G rules compatible with the ancestors and descendants. The log acceptance ratio adds log(w_old/G_old) minus log(w_new/G_new) to the log posterior ratio. This changes the simulated paths even with the same seeds. New runs use `simulation/results/mh-v1/` to keep their checkpoints separate from earlier fits.
+
 ### Build the PTD sampler
 
 Use an R package build toolchain with C, C++ and Fortran support (Rtools44 for R 4.4 on Windows). Run the installer once before starting any simulation workers.
@@ -39,9 +43,17 @@ Use an R package build toolchain with C, C++ and Fortran support (Rtools44 for R
 Rscript --vanilla sampler/install.R
 ```
 
-The installer extracts the bundled [CRAN dbarts 0.9-33 source](https://cran.r-project.org/src/contrib/Archive/dbarts/dbarts_0.9-33.tar.gz), applies the 11 replacement files in [sampler/modified](sampler/modified), installs the package into `simulation/Rlib/`, and checks that Gaussian and probit fits return finite PTD draws. The archive's SHA-256 is `d228b5015a537aeb99835af9e228c0963f37ae60e4e721c39308da2e4dcc085a`. The Git commit identifies the exact modifications to that release.
+The installer extracts the bundled [CRAN dbarts 0.9-33 source](https://cran.r-project.org/src/contrib/Archive/dbarts/dbarts_0.9-33.tar.gz), applies the 12 replacement files in [sampler/modified](sampler/modified), installs the package into `simulation/Rlib/`, and checks that Gaussian and probit fits return finite PTD draws. The archive's SHA-256 is `d228b5015a537aeb99835af9e228c0963f37ae60e4e721c39308da2e4dcc085a`. The Git commit identifies the exact modifications to that release.
 
 The [PTD calculation](sampler/modified/src/dbarts/likelihood.cpp) uses the log tree prior for both models. For Gaussian outcomes it also includes the log likelihood with the leaf parameters integrated out conditional on the residual variance. The sampler returns the resulting deviance in `fit$ptd`. The upstream dbarts source and its modifications are distributed under GPL version 2 or later. See [COPYING](sampler/COPYING) and the original package DESCRIPTION in the archive for attribution and license details.
+
+### Check the change move
+
+~~~sh
+Rscript --vanilla sampler/check_change.R
+~~~
+
+The [regression test](sampler/check_change.R) compares transitions of the installed sampler with exact probabilities in a three-observation example. It covers equal and unequal variable weights, a split with two terminal children and a root with a nonterminal child.
 
 ### Check the installation on a small simulation
 
@@ -59,7 +71,7 @@ Rscript --vanilla simulation/run_replicate.R 1
 $env:SIM_MODE = "full"
 ```
 
-The small run uses two sample sizes and writes to `simulation/results/local/`. Its output is separate from the full study.
+The small run uses two sample sizes and writes to `simulation/results/mh-v1/local/`. Its output is separate from the full study.
 
 ### Run the full study
 
@@ -73,7 +85,7 @@ done
 Rscript --vanilla reproduce.R --from-fits
 ```
 
-For parallel execution, submit one job per replicate ID from 1 to 100. Each process checkpoints after each setting and skips completed replicate files. Run the final command after all 100 files are present in `simulation/results/full/`. It checks the files and writes to `outputs/from-fits/`, leaving the archived inputs and their analysis intact. Numerical results from fresh fits can vary across compilers and platforms.
+For parallel execution, submit one job per replicate ID from 1 to 100. Each process checkpoints after each setting and skips completed replicate files. Run the final command after all 100 files are present in `simulation/results/mh-v1/full/`. It checks the files and writes to `outputs/from-fits/`, leaving the archived inputs and their analysis intact. Numerical results from fresh fits can vary across compilers and platforms.
 
 ### Design and seed allocation
 

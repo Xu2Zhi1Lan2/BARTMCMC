@@ -11,6 +11,7 @@ collect_results <- function(directory) {
   for (i in seq_along(files)) {
     fit <- readRDS(files[i])
     stopifnot(fit$complete, fit$replicate_id == i, fit$mode == "full",
+              identical(fit$config$change_kernel, "mh-v1"),
               fit$config$ntree == 50L, fit$config$burn == 1000L,
               fit$config$keep == 2000L, fit$config$nchain == 4L,
               length(fit$all_results) == 12L,

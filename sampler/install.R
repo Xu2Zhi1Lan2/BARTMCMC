@@ -9,7 +9,7 @@ untar(archive, exdir = build)
 pkg <- file.path(build, "dbarts")
 stopifnot(read.dcf(file.path(pkg, "DESCRIPTION"))[1, "Version"] == "0.9-33")
 changes <- list.files(overlay, recursive = TRUE)
-stopifnot(length(changes) == 11L, all(file.exists(file.path(pkg, changes))))
+stopifnot(length(changes) == 12L, "src/dbarts/changeRule.cpp" %in% changes, all(file.exists(file.path(pkg, changes))))
 for (path in changes) {
   if (!file.copy(file.path(overlay, path), file.path(pkg, path), overwrite = TRUE)) {
     stop("Could not install source change in ", path)
@@ -17,10 +17,14 @@ for (path in changes) {
 }
 # The CRAN checksum manifest refers to the upstream files.
 stopifnot(file.remove(file.path(pkg, "MD5")))
+cat("Config/BARTMCMC/Change: mh-v1\n", file = file.path(pkg, "DESCRIPTION"), append = TRUE)
 lib <- "simulation/Rlib"
 dir.create(lib, showWarnings = FALSE)
 install.packages(pkg, lib = lib, repos = NULL, type = "source")
 library(dbarts, lib.loc = lib)
+desc <- read.dcf(file.path(lib, "dbarts", "DESCRIPTION"),
+                 fields = "Config/BARTMCMC/Change")
+stopifnot(identical(unname(desc[1L, 1L]), "mh-v1"))
 set.seed(123)
 x <- matrix(rnorm(80), 40, 2)
 for (y in list(rnorm(40), rep(0:1, 20))) {

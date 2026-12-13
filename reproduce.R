@@ -8,7 +8,7 @@ for (pkg in c("ggplot2", "gridExtra")) {
 }
 if (length(args)) {
   source("analysis/collect.R")
-  inputs <- collect_results("simulation/results/full")
+  inputs <- collect_results("simulation/results/mh-v1/full")
   output_dir <- "outputs/from-fits"
 } else {
   inputs <- readRDS("data/paper_inputs.rds")

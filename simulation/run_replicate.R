@@ -54,8 +54,14 @@ source("DGP.R")
 source("diagnostics.R")
 
 config <- get_simulation_config()
+desc <- read.dcf(file.path(local_library, "dbarts", "DESCRIPTION"),
+                 fields = "Config/BARTMCMC/Change")
+config$change_kernel <- unname(desc[1L, 1L])
+if (!identical(config$change_kernel, "mh-v1")) {
+  stop("Rebuild the four-move sampler with Rscript --vanilla sampler/install.R")
+}
 setting_grid <- make_setting_grid(config)
-results_dir <- file.path(study_dir, "results", config$mode)
+results_dir <- file.path(study_dir, "results", config$change_kernel, config$mode)
 dir.create(results_dir, recursive = TRUE, showWarnings = FALSE)
 
 final_file <- file.path(
