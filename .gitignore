@@ -1,0 +1,12 @@
+
+.Rhistory
+.RData
+.Rproj.user/
+Rplots.pdf
+simulation/Rlib/
+simulation/results/
+illustrations/*_numerical_output/
+illustrations/schematics/*.aux
+illustrations/schematics/*.log
+illustrations/schematics/*.pdf
+outputs/

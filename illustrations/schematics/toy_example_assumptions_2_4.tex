@@ -1,0 +1,229 @@
+\documentclass[tikz,border=7pt]{standalone}
+
+\usepackage{amsmath}
+\usepackage{newtxtext}
+\usepackage[subscriptcorrection]{newtxmath}
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+\definecolor{splitblue}{HTML}{1F5A85}
+\definecolor{birthblue}{HTML}{2474A6}
+\definecolor{deathred}{HTML}{B44A3F}
+\definecolor{swapviolet}{HTML}{7451A3}
+\definecolor{changegreen}{HTML}{2F7D63}
+\definecolor{panelgray}{HTML}{F7F8FA}
+\definecolor{linegray}{HTML}{374151}
+
+\tikzset{
+  panel/.style={
+    draw=linegray!28,
+    fill=panelgray,
+    rounded corners=3pt,
+    inner sep=0pt
+  },
+  panel title/.style={
+    anchor=north west,
+    font=\small\bfseries,
+    text=linegray
+  },
+  note/.style={
+    fill=white,
+    draw=linegray!20,
+    rounded corners=2pt,
+    inner sep=3pt,
+    align=center,
+    font=\scriptsize,
+    text=linegray
+  },
+  flow/.style={-{Stealth[length=2.8mm,width=1.9mm]}, line width=1pt},
+  two way/.style={<->, >={Stealth[length=2.8mm,width=1.9mm]}, line width=1pt},
+  state point/.style={circle, fill=splitblue, draw=white, line width=.5pt,
+                     minimum size=4.2pt, inner sep=0pt},
+  tiny tree/.pic={
+    \draw[line width=.65pt, draw=linegray]
+      (0,.28) -- (-.30,-.05) (0,.28) -- (.30,-.05);
+    \fill[splitblue] (0,.28) circle (1.6pt);
+    \fill[linegray] (-.30,-.05) circle (1.35pt);
+    \fill[linegray] (.30,-.05) circle (1.35pt);
+  },
+  tiny tree left/.pic={
+    \draw[line width=.65pt, draw=linegray]
+      (0,.32) -- (-.30,.02) (0,.32) -- (.34,-.12)
+      (-.30,.02) -- (-.52,-.30) (-.30,.02) -- (-.08,-.30);
+    \fill[splitblue] (0,.32) circle (1.6pt);
+    \fill[splitblue] (-.30,.02) circle (1.5pt);
+    \fill[linegray] (.34,-.12) circle (1.25pt);
+    \fill[linegray] (-.52,-.30) circle (1.25pt);
+    \fill[linegray] (-.08,-.30) circle (1.25pt);
+  },
+  tiny tree full/.pic={
+    \draw[line width=.65pt, draw=linegray]
+      (0,.34) -- (-.30,.05) (0,.34) -- (.30,.05)
+      (-.30,.05) -- (-.52,-.28) (-.30,.05) -- (-.08,-.28)
+      (.30,.05) -- (.08,-.28) (.30,.05) -- (.52,-.28);
+    \fill[splitblue] (0,.34) circle (1.6pt);
+    \fill[splitblue] (-.30,.05) circle (1.5pt);
+    \fill[splitblue] (.30,.05) circle (1.5pt);
+    \fill[linegray] (-.52,-.28) circle (1.25pt);
+    \fill[linegray] (-.08,-.28) circle (1.25pt);
+    \fill[linegray] (.08,-.28) circle (1.25pt);
+    \fill[linegray] (.52,-.28) circle (1.25pt);
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+  % One fixed-n foundation and two alternative growing-n regimes.
+  \node[panel, minimum width=46mm, minimum height=92mm] (A2) at (-5.75,0) {};
+  \node[panel, minimum width=98mm, minimum height=42mm] (A3) at (2.45,2.40) {};
+  \node[panel, minimum width=98mm, minimum height=52mm] (A4) at (2.45,-2.30) {};
+
+  % The fork is conceptual, not a logical implication from A2 to A3/A4.
+  \coordinate (fork) at (-2.90,0);
+  \draw[flow, draw=linegray!55] (A2.east) -- (fork);
+  \draw[flow, dashed, draw=linegray!55] (fork) -- (A3.west);
+  \draw[flow, dashed, draw=linegray!55] (fork) -- (A4.west);
+  \node[font=\scriptsize, text=linegray, fill=white, inner sep=1pt,
+        rotate=90] at (-3.03,0) {as $n$ grows};
+
+  % ------------------------------------------------------------------
+  % Assumption 2: expected contraction of the full backfitting sweep.
+  % ------------------------------------------------------------------
+  \node[panel title] at ([xshift=3mm,yshift=-3mm]A2.north west)
+    {(a) Assumption 2: fixed-$n$ contraction};
+
+  \coordinate (ec) at (-5.75,.55);
+  \draw[draw=splitblue!30, fill=splitblue!2, line width=.7pt]
+    (ec) ellipse [x radius=1.80, y radius=2.35];
+  \draw[draw=splitblue!45, fill=splitblue!3, line width=.7pt]
+    (ec) ellipse [x radius=1.23, y radius=1.58];
+  \draw[draw=splitblue!65, fill=splitblue!5, line width=.8pt]
+    (ec) ellipse [x radius=.67, y radius=.82];
+
+  \node[state point, minimum size=7pt] (before) at (-6.92,1.92) {};
+  \node[font=\scriptsize, text=linegray, above left=1pt of before]
+    {current state $\theta$};
+  \node[font=\scriptsize, text=splitblue] at (-6.78,2.80)
+    {large $W_\Omega$};
+
+  \node[state point] (p1) at (-5.55,.62) {};
+  \node[state point] (p2) at (-5.90,.34) {};
+  \node[state point] (p3) at (-5.42,.13) {};
+  \node[state point] (p4) at (-5.82,.82) {};
+  \node[state point] (p5) at (-5.68,.03) {};
+  \node[font=\scriptsize, text=splitblue, align=center] at (-5.72,-.63)
+    {random next states\\smaller in expectation};
+
+  \draw[flow, draw=birthblue]
+    (before) to[out=-25,in=145]
+    node[font=\scriptsize\bfseries, text=birthblue, fill=white,
+         inner sep=1.5pt, align=center]
+      {one $K_{\mathrm{bf}}$\\sweep} (p2);
+
+  \node[note, text width=38mm] at (-5.75,-3.55) {$
+    K_{\mathrm{bf}}W_\Omega
+    \leq\gamma_{\mathrm{bf}}(\sigma^2)W_\Omega+\Delta_{\mathrm{bf}}
+    $\\[1mm]
+    $\sup_{s\geq\delta}\gamma_{\mathrm{bf}}(s)<1$};
+
+  % ------------------------------------------------------------------
+  % Assumption 3: global polynomial stability along the n-sequence.
+  % ------------------------------------------------------------------
+  \node[panel title] at ([xshift=3mm,yshift=-3mm]A3.north west)
+    {(b) Assumption 3: global polynomial regime};
+
+  \coordinate (o) at (-1.25,1.05);
+  \draw[-{Stealth[length=2mm]}, draw=linegray, line width=.65pt]
+    (o) -- ++(3.35,0) node[font=\scriptsize, below] {$\log n$};
+  \draw[-{Stealth[length=2mm]}, draw=linegray, line width=.65pt]
+    (o) -- ++(0,2.25);
+  \node[font=\scriptsize, text=linegray, rotate=90]
+    at (-1.62,2.17) {log geometric rate scale};
+
+  \draw[dashed, draw=linegray!65, line width=.8pt]
+    (-1.02,1.38) -- (1.78,3.12);
+  \node[font=\scriptsize, text=linegray, anchor=west] at (1.05,3.23)
+    {$C n^{\kappa_{\mathrm r}}$ envelope};
+
+  \draw[draw=birthblue, line width=1.2pt]
+    plot[smooth] coordinates {
+      (-1.02,1.28) (-.52,1.57) (.05,1.82)
+      (.58,2.12) (1.12,2.36) (1.72,2.76)};
+  \node[font=\scriptsize\bfseries, text=birthblue, anchor=west]
+    at (.78,1.92) {$(1-\rho_n)^{-1}$};
+
+  \node[note, text width=39mm] (poly) at (4.68,2.72) {$
+    (1-\rho_n)^{-1}=O(n^{\kappa_{\mathrm r}})
+    $\\[1mm]
+    $M_nL_n=O(n^{\kappa_{\mathrm i}})$};
+  \draw[flow, draw=birthblue] (1.72,2.76) -- (poly.west);
+
+  \node[font=\scriptsize\bfseries, text=splitblue, align=center]
+    at (4.68,1.35) {$
+      \operatorname{Mix}_{\Psi,n}(\varepsilon)
+      =O\!\left[n^{\kappa_{\mathrm r}}
+      \{\log n+\log(1/\varepsilon)\}\right]
+    $};
+
+  % ------------------------------------------------------------------
+  % Assumption 4: structural metastability with predictive equivalence.
+  % ------------------------------------------------------------------
+  \node[panel title] at ([xshift=3mm,yshift=-3mm]A4.north west)
+    {(c) Assumption 4: regional metastability};
+
+  \draw[draw=swapviolet!60, fill=swapviolet!7, line width=.8pt]
+    (.05,-2.05) ellipse [x radius=1.60, y radius=1.25];
+  \draw[draw=swapviolet!60, fill=swapviolet!7, line width=.8pt]
+    (4.85,-2.05) ellipse [x radius=1.60, y radius=1.25];
+
+  \node[font=\scriptsize\bfseries, text=swapviolet] at (.05,-1.04)
+    {$\mathcal R_{n,1}$};
+  \node[font=\scriptsize\bfseries, text=swapviolet] at (4.85,-1.04)
+    {$\mathcal R_{n,2}$};
+
+  \pic[scale=.85] at (-.70,-1.80) {tiny tree};
+  \pic[scale=.85] at (.05,-1.92) {tiny tree left};
+  \pic[scale=.85] at (.82,-1.82) {tiny tree full};
+  \pic[scale=.85] at (4.10,-1.82) {tiny tree left};
+  \pic[scale=.85] at (4.85,-1.90) {tiny tree full};
+  \pic[scale=.85] at (5.62,-1.80) {tiny tree};
+
+  \draw[flow, draw=changegreen]
+    (-.72,-2.55) to[out=-25,in=205]
+    node[font=\scriptsize\bfseries, text=changegreen, below=1pt]
+      {fast mixing of $\Psi_n$} (.82,-2.52);
+  \draw[flow, draw=changegreen]
+    (4.08,-2.55) to[out=-25,in=205]
+    node[font=\scriptsize\bfseries, text=changegreen, below=1pt]
+      {fast mixing of $\Psi_n$} (5.62,-2.52);
+
+  \draw[two way, dashed, draw=deathred]
+    (1.67,-2.05) --
+    node[font=\scriptsize\bfseries, text=deathred, fill=white,
+         inner sep=1.5pt, align=center]
+      {rare escape\\$r\,\mathrm{poly}(n)e^{-cn}$}
+    (3.23,-2.05);
+
+  \node[font=\scriptsize, text=linegray] at (.05,-1.36)
+    {$\Pi(\mathcal R_{n,1}^{\mathsf c})\geq\underline\pi$};
+
+  % Identical green curves represent asymptotically equivalent predictions.
+  \draw[draw=linegray!55, line width=.55pt] (-1.20,-3.84) -- (1.30,-3.84);
+  \draw[draw=changegreen, line width=1.25pt]
+    (-1.10,-3.75) .. controls (-.52,-3.16) and (.22,-4.22) ..
+    (.74,-3.58) .. controls (.94,-3.34) and (1.05,-3.36) .. (1.20,-3.47);
+  \draw[draw=linegray!55, line width=.55pt] (3.60,-3.84) -- (6.10,-3.84);
+  \draw[draw=changegreen, line width=1.25pt]
+    (3.70,-3.75) .. controls (4.28,-3.16) and (5.02,-4.22) ..
+    (5.54,-3.58) .. controls (5.74,-3.34) and (5.85,-3.36) .. (6.00,-3.47);
+  \node[font=\scriptsize\bfseries, text=changegreen, fill=white,
+        inner sep=1.5pt] at (2.45,-3.56)
+    {$\operatorname{Eq}_{\Psi,n}\to0$};
+
+  \node[font=\scriptsize\bfseries, text=changegreen, align=center]
+    at (.35,-4.48) {predictive mixing\\$O(n^{\kappa_2}\log n)$};
+  \node[font=\scriptsize\bfseries, text=swapviolet, align=center]
+    at (4.55,-4.48) {tree mixing\\$\gtrsim n^{-\kappa_4}e^{c n}$};
+
+\end{tikzpicture}
+\end{document}

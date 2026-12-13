@@ -1,0 +1,142 @@
+\documentclass[tikz,border=7pt]{standalone}
+
+\usepackage{newtxtext}
+\usepackage[subscriptcorrection]{newtxmath}
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning}
+
+\definecolor{splitblue}{HTML}{1F5A85}
+\definecolor{birthblue}{HTML}{2474A6}
+\definecolor{deathred}{HTML}{B44A3F}
+\definecolor{leafgreen}{HTML}{E8F1E7}
+\definecolor{panelgray}{HTML}{F7F8FA}
+\definecolor{linegray}{HTML}{374151}
+
+\tikzset{
+  split/.style={
+    draw=splitblue,
+    fill=splitblue!9,
+    rounded corners=1.5pt,
+    minimum width=16mm,
+    minimum height=7mm,
+    inner sep=2pt,
+    font=\small\bfseries,
+    text=splitblue
+  },
+  leaf/.style={
+    circle,
+    draw=linegray,
+    fill=leafgreen,
+    minimum size=7mm,
+    inner sep=0pt,
+    font=\small
+  },
+  branch/.style={draw=linegray, line width=.75pt},
+  branch label/.style={
+    fill=white,
+    inner sep=1.2pt,
+    font=\scriptsize,
+    text=linegray
+  },
+  tree frame/.style={
+    draw=linegray!28,
+    fill=panelgray,
+    rounded corners=3pt,
+    inner sep=6mm
+  },
+  move/.style={-{Stealth[length=3mm,width=2mm]}, line width=1.1pt},
+  move label/.style={fill=white, rounded corners=1pt, inner sep=2pt,
+                     font=\small\bfseries}
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+  % ------------------------------------------------------------------
+  % Left state: a birth at the M leaf of the central tree.
+  % ------------------------------------------------------------------
+  \begin{scope}[xshift=-6.6cm]
+    \node[split] (Lsex) at (0,1.15) {sex};
+    \node[split] (Lage) at (-1.25,0) {age};
+    \node[split] (Lbmi) at (1.25,0) {BMI};
+    \node[leaf] (Ll1) at (-1.95,-1.35) {$\mu_1$};
+    \node[leaf] (Ll2) at (-0.55,-1.35) {$\mu_2$};
+    \node[leaf] (Ll3) at (0.55,-1.35) {$\mu_3$};
+    \node[leaf] (Ll4) at (1.95,-1.35) {$\mu_4$};
+
+    \draw[branch] (Lsex) -- node[branch label, pos=.53, above left] {F} (Lage);
+    \draw[branch] (Lsex) -- node[branch label, pos=.53, above right] {M} (Lbmi);
+    \draw[branch] (Lage) -- node[branch label, pos=.55, left] {$\geq 37$} (Ll1);
+    \draw[branch] (Lage) -- node[branch label, pos=.55, right] {$<37$} (Ll2);
+    \draw[branch] (Lbmi) -- node[branch label, pos=.55, left] {$\geq 25.6$} (Ll3);
+    \draw[branch] (Lbmi) -- node[branch label, pos=.55, right] {$<25.6$} (Ll4);
+
+    \coordinate (Ltop) at (0,1.65);
+    \begin{scope}[on background layer]
+      \node[tree frame, fit=(Ltop)(Ll1)(Ll4)] (Lframe) {};
+    \end{scope}
+  \end{scope}
+
+  % ------------------------------------------------------------------
+  % Central state: the core tree specified in the toy example.
+  % ------------------------------------------------------------------
+  \node[split] (Csex) at (0,1.15) {sex};
+  \node[split] (Cage) at (-1.25,0) {age};
+  \node[leaf] (Cl1) at (-1.95,-1.35) {$\mu_1$};
+  \node[leaf] (Cl2) at (-0.55,-1.35) {$\mu_2$};
+  \node[leaf] (Cl3) at (1.25,0) {$\mu_3$};
+
+  \draw[branch] (Csex) -- node[branch label, pos=.53, above left] {F} (Cage);
+  \draw[branch] (Csex) -- node[branch label, pos=.53, above right] {M} (Cl3);
+  \draw[branch] (Cage) -- node[branch label, pos=.55, left] {$\geq 37$} (Cl1);
+  \draw[branch] (Cage) -- node[branch label, pos=.55, right] {$<37$} (Cl2);
+
+  \coordinate (Ctop) at (0,1.65);
+  \begin{scope}[on background layer]
+    \node[tree frame, draw=splitblue!48, fill=splitblue!3,
+          fit=(Ctop)(Cl1)(Cl3)] (Cframe) {};
+  \end{scope}
+
+  % ------------------------------------------------------------------
+  % Right state: a death of the age split in the central tree.
+  % ------------------------------------------------------------------
+  \begin{scope}[xshift=5.2cm]
+    \node[split] (Rsex) at (0,1.15) {sex};
+    \node[leaf] (Rl1) at (-1.25,0) {$\mu_1$};
+    \node[leaf] (Rl2) at (1.25,0) {$\mu_2$};
+
+    \draw[branch] (Rsex) -- node[branch label, pos=.53, above left] {F} (Rl1);
+    \draw[branch] (Rsex) -- node[branch label, pos=.53, above right] {M} (Rl2);
+
+    \coordinate (Rtop) at (0,1.65);
+    \coordinate (Rbottom) at (0,-1.35);
+    \begin{scope}[on background layer]
+      \node[tree frame, fit=(Rtop)(Rl1)(Rl2)(Rbottom)] (Rframe) {};
+    \end{scope}
+  \end{scope}
+
+  % Paired reversible moves connect neighboring states in the tree space.
+  \coordinate (uppermove) at (0,.45);
+  \coordinate (lowermove) at (0,.05);
+
+  \draw[move, birthblue] (Cframe.west |- uppermove) --
+    node[move label, above=2pt, text=birthblue] {Birth move}
+    (Lframe.east |- uppermove);
+
+  \draw[move, deathred] (Lframe.east |- lowermove) --
+    node[move label, below=2pt, text=deathred] {Death move}
+    (Cframe.west |- lowermove);
+
+  \draw[move, deathred] (Cframe.east |- uppermove) --
+    node[move label, above=2pt, text=deathred] {Death move}
+    (Rframe.west |- uppermove);
+
+  \draw[move, birthblue] (Rframe.west |- lowermove) --
+    node[move label, below=2pt, text=birthblue] {Birth move}
+    (Cframe.east |- lowermove);
+
+  % Panel label.
+  \node[font=\bfseries\large, anchor=north west, text=linegray]
+    at ([xshift=-1mm,yshift=1mm]current bounding box.north west) {(a)};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,202 @@
+\documentclass[tikz,border=7pt]{standalone}
+
+\usepackage{newtxtext}
+\usepackage[subscriptcorrection]{newtxmath}
+\usetikzlibrary{arrows.meta,backgrounds,positioning}
+
+\definecolor{splitblue}{HTML}{1F5A85}
+\definecolor{birthblue}{HTML}{2474A6}
+\definecolor{deathred}{HTML}{B44A3F}
+\definecolor{swapviolet}{HTML}{7451A3}
+\definecolor{changegreen}{HTML}{2F7D63}
+\definecolor{leafgreen}{HTML}{E8F1E7}
+\definecolor{panelgray}{HTML}{F7F8FA}
+\definecolor{linegray}{HTML}{374151}
+
+\tikzset{
+  split/.style={
+    draw=splitblue,
+    fill=splitblue!9,
+    rounded corners=1.3pt,
+    minimum width=14mm,
+    minimum height=6.5mm,
+    inner sep=1.5pt,
+    font=\small\bfseries,
+    text=splitblue
+  },
+  leaf/.style={
+    circle,
+    draw=linegray,
+    fill=leafgreen,
+    minimum size=6.5mm,
+    inner sep=0pt,
+    font=\small
+  },
+  branch/.style={draw=linegray, line width=.7pt},
+  branch label/.style={
+    fill=white,
+    inner sep=1pt,
+    font=\scriptsize,
+    text=linegray
+  },
+  tree frame/.style={
+    draw=linegray!28,
+    fill=panelgray,
+    rounded corners=3pt,
+    minimum width=41mm,
+    minimum height=34mm,
+    inner sep=0pt
+  },
+  move/.style={-{Stealth[length=3mm,width=2mm]}, line width=1.1pt},
+  two-way/.style={<->, >={Stealth[length=3mm,width=2mm]}, line width=1.1pt},
+  move label/.style={
+    fill=white,
+    rounded corners=1pt,
+    inner sep=2pt,
+    font=\small\bfseries
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+  % Fixed 2-by-3 grid.  The six distinct trees form the clockwise cycle
+  % A--B--C--F--E--D--A.
+  \node[tree frame] (Aframe) at (-5.4, 2.35) {};
+  \node[tree frame] (Bframe) at ( 0.0, 2.35) {};
+  \node[tree frame] (Cframe) at ( 5.4, 2.35) {};
+  \node[tree frame] (Dframe) at (-5.4,-2.35) {};
+  \node[tree frame] (Eframe) at ( 0.0,-2.35) {};
+  \node[tree frame] (Fframe) at ( 5.4,-2.35) {};
+
+  % ------------------------------------------------------------------
+  % A: root sex; age split on the F branch.
+  % ------------------------------------------------------------------
+  \begin{scope}[shift={(-5.4,2.35)}]
+    \node[split] (Asex) at (0,.90) {sex};
+    \node[split] (Aage) at (-.85,0) {age};
+    \node[leaf] (Am) at (.85,0) {$\mu_3$};
+    \node[leaf] (Aa) at (-1.35,-1.05) {$\mu_1$};
+    \node[leaf] (Ab) at (-.35,-1.05) {$\mu_2$};
+    \draw[branch] (Asex) -- node[branch label, pos=.52, above left] {F} (Aage);
+    \draw[branch] (Asex) -- node[branch label, pos=.52, above right] {M} (Am);
+    \draw[branch] (Aage) -- node[branch label, pos=.56, left] {$\geq37$} (Aa);
+    \draw[branch] (Aage) -- node[branch label, pos=.56, right] {$<37$} (Ab);
+  \end{scope}
+
+  % B: birth at A's M leaf, adding a BMI=25.6 split.
+  \begin{scope}[shift={(0,2.35)}]
+    \node[split] (Bsex) at (0,.90) {sex};
+    \node[split] (Bage) at (-1.05,0) {age};
+    \node[split] (Bbmi) at (1.05,0) {BMI};
+    \node[leaf] (Ba) at (-1.55,-1.05) {$\mu_1$};
+    \node[leaf] (Bb) at (-.45,-1.05) {$\mu_2$};
+    \node[leaf] (Bc) at (.45,-1.05) {$\mu_3$};
+    \node[leaf] (Bd) at (1.55,-1.05) {$\mu_4$};
+    \draw[branch] (Bsex) -- node[branch label, pos=.52, above left] {F} (Bage);
+    \draw[branch] (Bsex) -- node[branch label, pos=.52, above right] {M} (Bbmi);
+    \draw[branch] (Bage) -- node[branch label, pos=.56, left] {$\geq37$} (Ba);
+    \draw[branch] (Bage) -- node[branch label, pos=.40, right] {$<37$} (Bb);
+    \draw[branch] (Bbmi) -- node[branch label, pos=.40, left] {$\geq25.6$} (Bc);
+    \draw[branch] (Bbmi) -- node[branch label, pos=.56, right] {$<25.6$} (Bd);
+  \end{scope}
+
+  % C: change B's left-child rule from age=37 to BMI=27.0.
+  \begin{scope}[shift={(5.4,2.35)}]
+    \node[split] (Csex) at (0,.90) {sex};
+    \node[split] (CbmiL) at (-1.12,0) {BMI};
+    \node[split] (CbmiR) at (1.12,0) {BMI};
+    \node[leaf] (Ca) at (-1.62,-1.05) {$\mu_1$};
+    \node[leaf] (Cb) at (-.52,-1.05) {$\mu_2$};
+    \node[leaf] (Cc) at (.52,-1.05) {$\mu_3$};
+    \node[leaf] (Cd) at (1.62,-1.05) {$\mu_4$};
+    \draw[branch] (Csex) -- node[branch label, pos=.52, above left] {F} (CbmiL);
+    \draw[branch] (Csex) -- node[branch label, pos=.52, above right] {M} (CbmiR);
+    \draw[branch] (CbmiL) -- node[branch label, pos=.56, left] {$\geq27.0$} (Ca);
+    \draw[branch] (CbmiL) -- node[branch label, pos=.35, right] {$<27.0$} (Cb);
+    \draw[branch] (CbmiR) -- node[branch label, pos=.35, left] {$\geq25.6$} (Cc);
+    \draw[branch] (CbmiR) -- node[branch label, pos=.56, right] {$<25.6$} (Cd);
+  \end{scope}
+
+  % ------------------------------------------------------------------
+  % D: age=37 at the root and sex at its left child.
+  % ------------------------------------------------------------------
+  \begin{scope}[shift={(-5.4,-2.35)}]
+    \node[split] (Dage) at (0,.90) {age};
+    \node[split] (Dsex) at (-.85,0) {sex};
+    \node[leaf] (Dyoung) at (.85,0) {$\mu_3$};
+    \node[leaf] (Df) at (-1.35,-1.05) {$\mu_1$};
+    \node[leaf] (Dm) at (-.35,-1.05) {$\mu_2$};
+    \draw[branch] (Dage) -- node[branch label, pos=.52, above left] {$\geq37$} (Dsex);
+    \draw[branch] (Dage) -- node[branch label, pos=.52, above right] {$<37$} (Dyoung);
+    \draw[branch] (Dsex) -- node[branch label, pos=.56, left] {F} (Df);
+    \draw[branch] (Dsex) -- node[branch label, pos=.56, right] {M} (Dm);
+  \end{scope}
+
+  % E: change D's root rule from age=37 to BMI=27.0.
+  \begin{scope}[shift={(0,-2.35)}]
+    \node[split] (Ebmi) at (0,.90) {BMI};
+    \node[split] (Esex) at (-.85,0) {sex};
+    \node[leaf] (Elow) at (.85,0) {$\mu_3$};
+    \node[leaf] (Ef) at (-1.35,-1.05) {$\mu_1$};
+    \node[leaf] (Em) at (-.35,-1.05) {$\mu_2$};
+    \draw[branch] (Ebmi) -- node[branch label, pos=.52, above left] {$\geq27.0$} (Esex);
+    \draw[branch] (Ebmi) -- node[branch label, pos=.52, above right] {$<27.0$} (Elow);
+    \draw[branch] (Esex) -- node[branch label, pos=.56, left] {F} (Ef);
+    \draw[branch] (Esex) -- node[branch label, pos=.56, right] {M} (Em);
+  \end{scope}
+
+  % F: swap C's root rule with its left-child rule.
+  \begin{scope}[shift={(5.4,-2.35)}]
+    \node[split] (FbmiRoot) at (0,.90) {BMI};
+    \node[split] (Fsex) at (-1.05,0) {sex};
+    \node[split] (FbmiChild) at (1.05,0) {BMI};
+    \node[leaf] (Fa) at (-1.55,-1.05) {$\mu_1$};
+    \node[leaf] (Fb) at (-.45,-1.05) {$\mu_2$};
+    \node[leaf] (Fc) at (.45,-1.05) {$\mu_3$};
+    \node[leaf] (Fd) at (1.55,-1.05) {$\mu_4$};
+    \draw[branch] (FbmiRoot) -- node[branch label, pos=.52, above left] {$\geq27.0$} (Fsex);
+    \draw[branch] (FbmiRoot) -- node[branch label, pos=.52, above right] {$<27.0$} (FbmiChild);
+    \draw[branch] (Fsex) -- node[branch label, pos=.56, left] {F} (Fa);
+    \draw[branch] (Fsex) -- node[branch label, pos=.40, right] {M} (Fb);
+    \draw[branch] (FbmiChild) -- node[branch label, pos=.40, left] {$\geq25.6$} (Fc);
+    \draw[branch] (FbmiChild) -- node[branch label, pos=.56, right] {$<25.6$} (Fd);
+  \end{scope}
+
+  % Six bidirectional edges in the cycle A--B--C--F--E--D--A.
+  % Birth and death are reverse types, so they are shown as parallel arrows.
+  \coordinate (ABupper) at (0,2.55);
+  \coordinate (ABlower) at (0,2.15);
+  \draw[move, birthblue] (Aframe.east |- ABupper) --
+    node[move label, above=2pt, text=birthblue] {Birth move}
+    (Bframe.west |- ABupper);
+  \draw[move, deathred] (Bframe.west |- ABlower) --
+    node[move label, below=2pt, text=deathred] {Death move}
+    (Aframe.east |- ABlower);
+
+  \draw[two-way, changegreen] (Bframe.east) --
+    node[move label, above=2pt, text=changegreen] {Change move} (Cframe.west);
+
+  \draw[two-way, swapviolet] (Cframe.south) --
+    node[move label, right=2pt, text=swapviolet] {Swap move} (Fframe.north);
+
+  \coordinate (EFupper) at (0,-2.15);
+  \coordinate (EFlower) at (0,-2.55);
+  \draw[move, deathred] (Fframe.west |- EFupper) --
+    node[move label, above=2pt, text=deathred] {Death move}
+    (Eframe.east |- EFupper);
+  \draw[move, birthblue] (Eframe.east |- EFlower) --
+    node[move label, below=2pt, text=birthblue] {Birth move}
+    (Fframe.west |- EFlower);
+
+  \draw[two-way, changegreen] (Eframe.west) --
+    node[move label, below=2pt, text=changegreen] {Change move} (Dframe.east);
+
+  \draw[two-way, swapviolet] (Dframe.north) --
+    node[move label, left=2pt, text=swapviolet] {Swap move} (Aframe.south);
+
+  \node[font=\bfseries\large, anchor=north west, text=linegray]
+    at ([xshift=-1mm,yshift=1mm]current bounding box.north west) {(b)};
+
+\end{tikzpicture}
+\end{document}
