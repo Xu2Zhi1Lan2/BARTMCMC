@@ -121,6 +121,8 @@ Rscript --vanilla illustrations/assumption4_numerical_illustration.R
 Rscript --vanilla illustrations/assumption5_numerical_illustration.R
 ```
 
+[Figure S2](illustrations/schematics/toy_example_assumptions_2_4.tex) illustrates the uniform moment bound after m + 1 iterations (Lemma 1), the polynomial growth conditions (Assumption 2) and regional mixing separation (Proposition 1). Figure S2 compiles independently of Figure S1.
+
 To build Figures S1 and S2, use a LaTeX distribution with standalone, TikZ, newtx, amsmath and graphicx. Compile the two panels before assembling Figure S1.
 
 ```sh

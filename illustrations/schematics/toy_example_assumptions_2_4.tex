@@ -87,10 +87,10 @@
         rotate=90] at (-3.03,0) {as $n$ grows};
 
   % ------------------------------------------------------------------
-  % Assumption 2: expected contraction of the full backfitting sweep.
+  % Forest moment bound for fixed data.
   % ------------------------------------------------------------------
   \node[panel title] at ([xshift=3mm,yshift=-3mm]A2.north west)
-    {(a) Assumption 2: fixed-$n$ contraction};
+    {(a) Lemma 1 for fixed $n$};
 
   \coordinate (ec) at (-5.75,.55);
   \draw[draw=splitblue!30, fill=splitblue!2, line width=.7pt]
@@ -102,7 +102,7 @@
 
   \node[state point, minimum size=7pt] (before) at (-6.92,1.92) {};
   \node[font=\scriptsize, text=linegray, above left=1pt of before]
-    {current state $\theta$};
+    {start $\theta$};
   \node[font=\scriptsize, text=splitblue] at (-6.78,2.80)
     {large $W_\Omega$};
 
@@ -112,25 +112,21 @@
   \node[state point] (p4) at (-5.82,.82) {};
   \node[state point] (p5) at (-5.68,.03) {};
   \node[font=\scriptsize, text=splitblue, align=center] at (-5.72,-.63)
-    {random next states\\smaller in expectation};
+    {possible outcomes};
 
   \draw[flow, draw=birthblue]
     (before) to[out=-25,in=145]
     node[font=\scriptsize\bfseries, text=birthblue, fill=white,
          inner sep=1.5pt, align=center]
-      {one $K_{\mathrm{bf}}$\\sweep} (p2);
+      {$m+1$\\iterations} (p2);
 
-  \node[note, text width=38mm] at (-5.75,-3.55) {$
-    K_{\mathrm{bf}}W_\Omega
-    \leq\gamma_{\mathrm{bf}}(\sigma^2)W_\Omega+\Delta_{\mathrm{bf}}
-    $\\[1mm]
-    $\sup_{s\geq\delta}\gamma_{\mathrm{bf}}(s)<1$};
+  \node[note, text width=38mm] at (-5.75,-3.55) {$\sup_{\theta} K^{m+1}W_\Omega(\theta)\leq B_\Omega$\\[1mm]uniform over initial states};
 
   % ------------------------------------------------------------------
-  % Assumption 3: global polynomial stability along the n-sequence.
+  % Assumption 2: global polynomial stability along the n-sequence.
   % ------------------------------------------------------------------
   \node[panel title] at ([xshift=3mm,yshift=-3mm]A3.north west)
-    {(b) Assumption 3: global polynomial regime};
+    {(b) Assumption 2, global polynomial regime};
 
   \coordinate (o) at (-1.25,1.05);
   \draw[-{Stealth[length=2mm]}, draw=linegray, line width=.65pt]
@@ -166,10 +162,10 @@
     $};
 
   % ------------------------------------------------------------------
-  % Assumption 4: structural metastability with predictive equivalence.
+  % Proposition 1: structural metastability with predictive equivalence.
   % ------------------------------------------------------------------
   \node[panel title] at ([xshift=3mm,yshift=-3mm]A4.north west)
-    {(c) Assumption 4: regional metastability};
+    {(c) Proposition 1, regional metastability};
 
   \draw[draw=swapviolet!60, fill=swapviolet!7, line width=.8pt]
     (.05,-2.05) ellipse [x radius=1.60, y radius=1.25];
